@@ -6,7 +6,7 @@ p { line-height:1.8; } header>p:last-child { color:#c8b394; }
 .demo-controls label { display:flex; align-items:center; min-height:44px; gap:7px; }
 button,input { font:inherit; } input[type=checkbox] { width:18px; height:18px; accent-color:#b89a66; }
 input[type=date],button { min-height:44px; padding:7px 10px; border:1px solid #66533f; border-radius:5px; background:#3a2f25; color:inherit; }
-button { cursor:pointer; } a { color:#d8bd8f; } #garden { position:relative; aspect-ratio:12/5; min-height:235px; overflow:hidden; border-radius:5px; background:#263c43; }
+button { cursor:pointer; } a { color:#d8bd8f; } #garden { position:relative; width:100%; min-width:0; aspect-ratio:12/5; min-height:235px; overflow:hidden; border-radius:5px; background:#263c43; }
 #background { position:absolute; inset:0; display:block; width:100%; height:100%; image-rendering:pixelated; }
 .demo-status,.demo-notes,footer { color:#bda789; font-size:14px; } .demo-notes { margin-top:25px; max-width:760px; } summary { cursor:pointer; min-height:35px; }
 footer { margin-top:30px; } :focus-visible { outline:2px solid #c8a96e; outline-offset:3px; }

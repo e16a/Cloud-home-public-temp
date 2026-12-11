@@ -83,6 +83,7 @@ try {
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
   await mobile.route('https://incompetech.com/**',route=>route.abort());
   const phone=await mobile.newPage();await open(phone);await enable(phone);
+  assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'scene must fit before composing');
   await card(phone,'<img src=x onerror=alert(1)> 祝福会以文字安全显示。');
   assert.equal(await phone.locator('.hc-card-words img').count(),0);
   assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
