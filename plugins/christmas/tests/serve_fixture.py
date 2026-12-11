@@ -25,7 +25,10 @@ def main():
     def static(env, start):
         name = unquote(env['PATH_INFO']).lstrip('/') or 'index.html'
         path = (public / name).resolve()
-        if not path.is_relative_to(public) or not path.is_file():
+        host_art = name == 'host-village.png'
+        if host_art:
+            path = public.parents[1] / 'site/static/pixel/scene-v7/village.png'
+        if (not host_art and not path.is_relative_to(public)) or not path.is_file():
             start('404 Not Found', [('Content-Type', 'text/plain')]); return [b'not found']
         kind = 'text/javascript' if path.suffix in ('.js', '.mjs') else mimetypes.guess_type(path)[0] or 'application/octet-stream'
         body = path.read_bytes()

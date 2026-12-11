@@ -31,7 +31,19 @@ async function card(page,body='愿每个回家的人都有一盏暖灯。圣诞�
   await page.locator('.hc-panel summary').click();
   await page.getByLabel('给礼物挂一句祝福').fill(body);
   await page.getByLabel('署名（可以留空）').fill('演示家人');
-  await page.getByRole('button',{name:'挂在礼物上',exact:true}).click();
+  const submit=page.getByRole('button',{name:'挂在礼物上',exact:true});
+  if(page.viewportSize().width<500) await page.screenshot({path:path.join(output,'mobile-composer.png'),fullPage:true});
+  try { await submit.click({timeout:10000}); }
+  catch(error) {
+    await page.screenshot({path:path.join(output,'failed-composer.png'),fullPage:true});
+    console.log('Composer geometry',await page.evaluate(()=>({
+      view:{width:innerWidth,height:innerHeight,x:scrollX,y:scrollY,scale:visualViewport?.scale,offsetTop:visualViewport?.offsetTop},
+      elements:['#garden','.hc-panel','textarea','.hc-panel input','.hc-panel button'].map(selector=>{
+        const el=document.querySelector(selector),r=el.getBoundingClientRect();return {selector,rect:{x:r.x,y:r.y,width:r.width,height:r.height},font:getComputedStyle(el).fontSize};
+      }),
+    })));
+    throw error;
+  }
   await page.locator('dialog[open]').waitFor();
 }
 try {
@@ -130,7 +142,7 @@ try {
   await phone.getByRole('button',{name:'静音圣诞背景音乐',exact:true}).click();
   assert.equal(await phone.locator('audio').evaluate(a=>a.paused&&a.muted),true);
   await phone.evaluate(()=>window.fixture.destroy());assert.equal(await phone.locator('[data-hc-owned]').count(),0);
-  // Separate namespaces/IDs, repeat mounting, and explicit archive failure behavior.
+  // An archive failure must keep the decorations available for retry.
   await phone.evaluate(async()=>{
     const {mountChristmas,calendarAt}=await import('/web/christmas.js');
     const date=new Date('2027-01-07T12:00:00Z'),state={...calendarAt(date),active:true,packing:true};
@@ -140,6 +152,28 @@ try {
   await phone.waitForFunction(()=>document.querySelector('.hc-status').textContent.includes('留影尚未保存'));
   assert.equal(await phone.locator('.hc-layer').isVisible(),true);
   await phone.evaluate(()=>window.fixture.destroy());
+  // Adapter uses the public host's real image, crop algorithm and search layer.
+  const adapted=await context.newPage();await open(adapted);
+  await adapted.evaluate(async()=>{
+    document.querySelector('#remove').click();await new Promise(resolve=>setTimeout(resolve,0));
+    const host=document.querySelector('#garden');host.replaceChildren();host.style.height='360px';host.style.aspectRatio='auto';
+    const art=new Image();art.className='village-illustration';art.src='/host-village.png';art.style.position='absolute';host.append(art);await art.decode();
+    const copy=document.createElement('div');copy.style.cssText='position:relative;z-index:4;padding:24px;color:#433526';
+    copy.textContent='原有主页入口';const search=document.createElement('input');search.placeholder='主页搜索';search.style.cssText='display:block;width:180px;max-width:90%;margin-top:10px';copy.append(search);host.append(copy);
+    const crop=()=>{const width=host.clientWidth,height=host.clientHeight;const pictureWidth=width<700?Math.min(720,width*1.7):Math.min(1160,Math.max(900,width*.76));Object.assign(art.style,{width:`${pictureWidth}px`,height:`${pictureWidth/3}px`,left:`${width-pictureWidth}px`,top:`${height-pictureWidth/3}px`});};
+    crop();window.addEventListener('resize',crop);
+    const {mountChristmas}=await import('/web/christmas.js');const {yetiVillageV7}=await import('/web/yeti-v7.js');
+    window.fixture=mountChristmas({...yetiVillageV7(host),enabled:true,namespace:'adapter-ci',theme:'light',now:()=>new Date('2026-12-24T12:00:00Z')});await window.fixture.ready;
+    const credit=document.createElement('p');credit.textContent='测试底图：YETI · CC BY-NC 4.0；图像未改动。';host.after(credit);
+  });
+  await adapted.getByPlaceholder('主页搜索').fill('仍可使用');
+  await adapted.locator('#garden').scrollIntoViewIfNeeded();
+  await adapted.waitForTimeout(1000);await adapted.screenshot({path:path.join(output,'public-host-desktop.png'),fullPage:true});
+  await adapted.setViewportSize({width:390,height:844});
+  await adapted.getByPlaceholder('主页搜索').fill('手机也可使用');
+  await adapted.waitForTimeout(500);await adapted.screenshot({path:path.join(output,'public-host-mobile.png'),fullPage:true});
+  assert.equal(await adapted.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await adapted.evaluate(()=>window.fixture.destroy());
   await mobile.close();await context.close();
   assert.deepEqual(errors,[]);
   await browser.close();browser=null;
