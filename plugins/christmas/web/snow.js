@@ -4,6 +4,7 @@ export function createSnowScene(host, options = {}) {
   const groundSnow = document.createElement('canvas'), snow = document.createElement('canvas');
   groundSnow.className = 'hc-canvas hc-ground'; snow.className = 'hc-canvas hc-layer';
   groundSnow.dataset.hcOwned = snow.dataset.hcOwned = 'true';
+  groundSnow.hidden = snow.hidden = true;
   for (const canvas of [groundSnow, snow]) { canvas.setAttribute('aria-hidden', 'true'); host.append(canvas); }
   groundSnow.style.zIndex = String(options.layers?.ground ?? 1); snow.style.zIndex = String(options.layers?.foreground ?? 3);
   const ctx = snow.getContext('2d'), groundBrush = groundSnow.getContext('2d');

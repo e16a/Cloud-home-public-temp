@@ -68,15 +68,19 @@ function activate(options, stillCurrent) {
     if (parent) parent.append(result); owned.push(result); return result;
   }
   const ui = node('section', 'hc-ui'); ui.setAttribute('aria-label', '圣诞礼物与祝福');
+  ui.hidden = true;
   (element(options.panelAfter) || target).after(ui);
   const tools = node('div', 'hc-tools', element(options.controls) || target);
+  tools.hidden = true;
   const musicButton = node('button', 'hc-button hc-music', tools); musicButton.type = 'button';
   const captureButton = node('button', 'hc-button', tools); captureButton.type = 'button'; captureButton.textContent = '留影';
   captureButton.hidden = options.archive === false;
   const treeHit = node('button', 'hc-hit', target); treeHit.type = 'button'; treeHit.setAttribute('aria-label', '圣诞树，看看礼物和祝福');
   const readTag = node('button', 'hc-read-tag', target); readTag.type = 'button';
+  treeHit.hidden = readTag.hidden = true;
   const hits = [0,1,2].map(slot => {
     const button = node('button', 'hc-hit', target); button.type = 'button';
+    button.hidden = true;
     button.setAttribute('aria-label', `第${slot + 1}只圣诞礼物，挂一句祝福`); return button;
   });
   const panel = node('details', 'hc-panel', ui);
@@ -202,6 +206,8 @@ function activate(options, stillCurrent) {
       if (url.origin !== location.origin || !['http:', 'https:'].includes(url.protocol)) throw new Error('留影地址需要与家庭站点同源。');
     }
     state = next; setThemes(); scene.setState(state); listWishes();
+    ui.hidden = !state.active && !state.archive;
+    credit.hidden = !state.active || !options.music?.src;
     panel.hidden = !state.active || options.wishes === false;
     form.hidden = !state.accepting;
     treeHit.hidden = !state.active || options.tree === false || options.wishes === false;
