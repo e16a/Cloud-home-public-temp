@@ -1,0 +1,52 @@
+name: Optional Christmas plugin
+on:
+  push:
+    branches: [main, christmas/optional-plugin]
+    paths: ['plugins/christmas/**', 'tools/privacy_audit.py', '.github/workflows/christmas-plugin.yml']
+  pull_request:
+    paths: ['plugins/christmas/**', 'tools/privacy_audit.py', '.github/workflows/christmas-plugin.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Privacy and storage checks
+        run: |
+          python3 tools/privacy_audit.py .
+          python3 -m unittest discover -s tests -v
+          python3 -m unittest discover -s plugins/christmas/tests -v
+          node --test plugins/christmas/tests/calendar.mjs
+      - name: Install CI browsers outside the source tree
+        run: |
+          npm install --prefix "$RUNNER_TEMP/christmas-browser" --no-save playwright@1.56.1
+          "$RUNNER_TEMP/christmas-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Desktop, phone, WebKit and authenticated sharing
+        env:
+          CI: 'true'
+        run: |
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/christmas-browser/node_modules/playwright/index.mjs" CHRISTMAS_QA_OUTPUT="$RUNNER_TEMP/christmas-evidence" node plugins/christmas/tests/browser.mjs
+      - name: Build optional plugin archive
+        run: python3 plugins/christmas/tools/build-plugin.py "$RUNNER_TEMP/christmas-plugin-v0.1.0.zip"
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: christmas-plugin-visual-checks
+          path: ${{ runner.temp }}/christmas-evidence
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Upload plugin download
+        uses: actions/upload-artifact@v4
+        with:
+          name: christmas-plugin-v0.1.0
+          path: ${{ runner.temp }}/christmas-plugin-v0.1.0.zip
+          retention-days: 30
