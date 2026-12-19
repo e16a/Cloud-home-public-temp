@@ -1,0 +1,13 @@
+:root { color-scheme:dark; font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif; background:#2e261f; color:#e7d4b8; }
+* { box-sizing:border-box; } body { margin:0; } main { width:min(1120px,calc(100% - 32px)); margin:35px auto; }
+header { max-width:730px; } .eyebrow { color:#bba485; font-size:14px; } h1 { margin:10px 0 14px; font-size:clamp(26px,4vw,36px); font-weight:500; }
+p { line-height:1.8; } header>p:last-child { color:#c8b394; }
+.demo-controls { display:flex; flex-wrap:wrap; align-items:center; gap:14px 24px; margin:25px 0 18px; color:#d5c1a2; font-size:14px; }
+.demo-controls label { display:flex; align-items:center; min-height:44px; gap:7px; }
+button,input { font:inherit; } input[type=checkbox] { width:18px; height:18px; accent-color:#b89a66; }
+input[type=date],button { min-height:44px; padding:7px 10px; border:1px solid #66533f; border-radius:5px; background:#3a2f25; color:inherit; }
+button { cursor:pointer; } a { color:#d8bd8f; } #garden { position:relative; width:100%; min-width:0; aspect-ratio:12/5; min-height:235px; overflow:hidden; border-radius:5px; background:#263c43; }
+#background { position:absolute; inset:0; display:block; width:100%; height:100%; image-rendering:pixelated; }
+.demo-status,.demo-notes,footer { color:#bda789; font-size:14px; } .demo-notes { margin-top:25px; max-width:760px; } summary { cursor:pointer; min-height:35px; }
+footer { margin-top:30px; } :focus-visible { outline:2px solid #c8a96e; outline-offset:3px; }
+@media(max-width:500px) { main { margin-top:22px; } .demo-controls { gap:8px 15px; } }

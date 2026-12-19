@@ -1,0 +1,15 @@
+{
+  "id": "christmas-season",
+  "version": "0.1.0",
+  "name": "可选圣诞季",
+  "entry": "web/christmas.js",
+  "stylesheet": "web/christmas.css",
+  "enabledByDefault": false,
+  "defaults": {"timeZone": "Asia/Shanghai", "start": "12-01", "end": "01-06", "music": false},
+  "features": ["bounded-snow-accumulation", "pixel-tree", "daily-gifts", "wish-cards", "opt-in-audio", "archive-before-retirement"],
+  "storage": {"default": "this-browser-only", "shared": "same-origin-authenticated-adapter"},
+  "codeLicense": "MIT",
+  "bundledRecordings": false,
+  "runtimeDependencies": [],
+  "serverDependencies": "Python standard library, only if shared storage is enabled"
+}

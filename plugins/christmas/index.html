@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>可选圣诞季 · 独立演示</title><link rel="stylesheet" href="./web/christmas.css"><link rel="stylesheet" href="./demo.css">
+<script type="module" src="./demo.js"></script></head><body>
+<main><header><p class="eyebrow">家庭主页 · 可选插件</p><h1>把一场圣诞雪，留在家门口。</h1>
+<p>先开启布置，再看雪慢慢落在屋檐、树枝和草地上。演示小院为代码绘制，留言只保存在当前浏览器。</p></header>
+<div class="demo-controls"><label><input id="enabled" type="checkbox"> 开启圣诞布置</label>
+<label>演示日期 <input id="date" type="date" value="2026-12-24"></label>
+<label><input id="preview" type="checkbox" checked> 使用演示日期</label>
+<button id="remove" type="button">卸载插件</button></div>
+<section id="garden" aria-label="虚构的小院与房子"><canvas id="background" width="1200" height="500" aria-hidden="true"></canvas></section>
+<p class="demo-status" role="status" id="demo-status">尚未开启；导入插件本身不会改变页面。</p>
+<details class="demo-notes"><summary>接到自己的家庭主页</summary><p>复制 web 目录，按 README 添加模块和配置。插件默认关闭，可以分开选择雪、树、礼物、祝福和音乐。这里的音乐仅在点击播放后从曲目作者网站读取；正式站建议换为本地文件。</p>
+<p><a href="./README.md">接入说明</a> · <a href="./INTEGRATION.md">共享祝福与宿主登录</a> · <a href="./MUSIC.md">音乐来源与本地下载</a></p></details>
+<footer>仅展示虚构画面与本机体验，不接入任何家庭服务。</footer></main></body></html>
